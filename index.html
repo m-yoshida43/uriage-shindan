@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>うちの売上、なぜ伸びない？｜AI売上診断</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif; background: #f5f5f0; min-height: 100vh; display: flex; justify-content: center; padding: 1rem; }
+#app { width: 100%; max-width: 600px; background: #fff; border-radius: 16px; padding: 2rem 1.5rem; min-height: 100vh; }
+.screen { display: none; }
+.screen.active { display: block; }
+.logo { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: #999; text-transform: uppercase; margin-bottom: 2rem; }
+.hero-tag { display: inline-block; font-size: 11px; font-weight: 600; background: #e8f0fe; color: #1a56db; padding: 4px 10px; border-radius: 6px; margin-bottom: 1rem; }
+.hero-title { font-size: 28px; font-weight: 700; color: #111; line-height: 1.35; margin-bottom: 0.75rem; }
+.hero-sub { font-size: 15px; color: #555; line-height: 1.7; margin-bottom: 1.5rem; }
+.promise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.promise-card { background: #f5f5f0; border-radius: 10px; padding: 0.875rem 1rem; }
+.promise-card .label { font-size: 12px; color: #888; margin-bottom: 4px; }
+.promise-card .value { font-size: 14px; font-weight: 600; color: #111; }
+.privacy-notice { display: flex; align-items: flex-start; gap: 8px; background: #f5f5f0; border: 1px solid #e0e0d8; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
+.privacy-notice .icon { font-size: 14px; flex-shrink: 0; }
+.privacy-notice .txt { font-size: 12px; color: #666; line-height: 1.6; }
+.start-btn { width: 100%; padding: 16px; background: #111; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; letter-spacing: 0.02em; }
+.start-btn:hover { background: #333; }
+.progress-bar { height: 3px; background: #e0e0d8; border-radius: 2px; margin-bottom: 2rem; }
+.progress-fill { height: 100%; background: #111; border-radius: 2px; transition: width 0.4s ease; }
+.q-step { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+.q-text { font-size: 19px; font-weight: 600; color: #111; line-height: 1.5; margin-bottom: 0.5rem; }
+.q-hint { font-size: 13px; color: #888; margin-bottom: 0.5rem; }
+.q-multi-label { font-size: 12px; font-weight: 600; color: #1a56db; background: #e8f0fe; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 1rem; }
+.q-privacy { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 1rem; }
+.q-privacy .icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+.q-privacy .txt { font-size: 12px; color: #888; line-height: 1.5; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn { background: #fff; border: 1.5px solid #e0e0d8; border-radius: 10px; padding: 13px 16px; text-align: left; cursor: pointer; font-size: 14px; color: #111; transition: border-color 0.15s; display: flex; align-items: center; gap: 10px; }
+.opt-btn:hover { border-color: #999; background: #f9f9f7; }
+.opt-btn.selected { border: 2px solid #111; background: #f5f5f0; font-weight: 600; }
+.opt-check { width: 18px; height: 18px; border: 1.5px solid #ccc; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.opt-btn.selected .opt-check { background: #111; border-color: #111; }
+.opt-check-mark { width: 9px; height: 9px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-1px,-1px); display: none; }
+.opt-btn.selected .opt-check-mark { display: block; }
+.opt-radio { width: 18px; height: 18px; border: 1.5px solid #ccc; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.opt-btn.selected .opt-radio { border-color: #111; }
+.opt-radio-dot { width: 9px; height: 9px; border-radius: 50%; background: #111; display: none; }
+.opt-btn.selected .opt-radio-dot { display: block; }
+.nav-row { display: flex; gap: 8px; margin-top: 1.5rem; }
+.back-btn { padding: 12px 20px; background: transparent; border: 1.5px solid #e0e0d8; border-radius: 10px; font-size: 14px; color: #666; cursor: pointer; }
+.next-btn { flex: 1; padding: 13px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; opacity: 0.3; pointer-events: none; }
+.next-btn.enabled { opacity: 1; pointer-events: auto; }
+.analyzing { text-align: center; padding: 4rem 1rem; }
+.analyzing .spinner { width: 40px; height: 40px; border: 2px solid #e0e0d8; border-top-color: #111; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1.5rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.analyzing .msg { font-size: 15px; color: #666; }
+.result-header { margin-bottom: 1.5rem; }
+.result-name { font-size: 13px; color: #888; margin-bottom: 4px; }
+.result-title { font-size: 20px; font-weight: 600; color: #111; line-height: 1.4; }
+.score-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.score-card { background: #f5f5f0; border-radius: 10px; padding: 0.875rem; text-align: center; }
+.score-card .sc-label { font-size: 11px; color: #888; margin-bottom: 6px; }
+.score-card .sc-num { font-size: 24px; font-weight: 700; }
+.score-card .sc-bar { height: 3px; background: #e0e0d8; border-radius: 2px; margin-top: 8px; }
+.score-card .sc-fill { height: 100%; border-radius: 2px; }
+.red { color: #e24b4a; } .sc-fill.red { background: #e24b4a; }
+.amber { color: #ba7517; } .sc-fill.amber { background: #ba7517; }
+.green { color: #3b6d11; } .sc-fill.green { background: #3b6d11; }
+.goal-box { background: #f5f5f0; border-radius: 10px; padding: 0.875rem 1.25rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+.goal-box .gl { font-size: 12px; color: #888; }
+.goal-box .gv { font-size: 15px; font-weight: 600; color: #111; }
+.loss-box { background: #fff5f5; border: 1px solid #fecaca; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.loss-label { font-size: 12px; color: #e24b4a; margin-bottom: 4px; }
+.loss-amount { font-size: 26px; font-weight: 700; color: #e24b4a; margin-bottom: 4px; }
+.loss-desc { font-size: 13px; color: #e24b4a; opacity: 0.85; }
+.section-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+.ai-result-box { border: 1px solid #e0e0d8; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; }
+.advice-item { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e0e0d8; }
+.advice-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.advice-item.umbrella { background: #f5f5f0; border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem; border-bottom: none; }
+.advice-num { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 4px; }
+.advice-cat { font-size: 10px; padding: 2px 7px; border-radius: 99px; display: inline-block; margin-bottom: 6px; background: #e8f0fe; color: #1a56db; font-weight: 600; }
+.advice-title { font-size: 15px; font-weight: 600; color: #111; margin-bottom: 8px; }
+.advice-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: flex-start; }
+.advice-row-label { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; flex-shrink: 0; margin-top: 2px; }
+.label-ai { background: #e8f0fe; color: #1a56db; }
+.label-you { background: #e8faf0; color: #0a6640; }
+.label-effect { background: #fef3cd; color: #854f0b; }
+.advice-row-text { font-size: 13px; color: #555; line-height: 1.7; }
+.advice-sub { font-size: 11px; color: #888; margin-top: 6px; font-style: italic; line-height: 1.6; }
+.advice-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.advice-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #f0f0ec; color: #666; }
+.seminar-note-advice { font-size: 11px; color: #1a56db; margin-top: 8px; font-weight: 600; }
+.seminar-box { background: #fff; border: 1.5px solid #e0e0d8; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+.seminar-tag { font-size: 11px; font-weight: 600; background: #e8faf0; color: #0a6640; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 0.75rem; }
+.seminar-title { font-size: 16px; font-weight: 600; color: #111; margin-bottom: 0.5rem; }
+.seminar-desc { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 1rem; }
+.seminar-meta { display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.seminar-meta .sm { font-size: 12px; color: #666; background: #f5f5f0; padding: 4px 10px; border-radius: 6px; }
+.seminar-btn { width: 100%; padding: 14px; background: #111; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.seminar-btn:hover { background: #333; }
+.seminar-note-bottom { font-size: 12px; color: #888; text-align: center; margin-top: 8px; line-height: 1.6; }
+.retry-link { text-align: center; margin-top: 1rem; }
+.retry-link button { background: none; border: none; font-size: 13px; color: #888; cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="screen-top" class="screen active">
+  <div class="logo">BtoC売上アップ AI診断</div>
+  <div class="hero-tag">無料診断 · 3分で完了</div>
+  <h1 class="hero-title">うちの売上、<br>なぜ伸びない？</h1>
+  <p class="hero-sub">AIが3分で原因と改善策を提示します。<br>業種・状況に合わせた個別診断です。</p>
+  <div class="promise-grid">
+    <div class="promise-card"><div class="label">診断時間</div><div class="value">約3分</div></div>
+    <div class="promise-card"><div class="label">費用</div><div class="value">完全無料</div></div>
+    <div class="promise-card"><div class="label">結果</div><div class="value">即時表示</div></div>
+    <div class="promise-card"><div class="label">アドバイス</div><div class="value">業種別・個別</div></div>
+  </div>
+  <div class="privacy-notice">
+    <div class="icon">🔒</div>
+    <div class="txt">入力いただいた回答はAI診断にのみ使用します。外部への提供・漏洩は一切行いません。サーバーへの保存も行っておりません。</div>
+  </div>
+  <button class="start-btn" onclick="startDiagnosis()">今すぐ無料で診断する</button>
+</div>
+
+<div id="screen-questions" class="screen">
+  <div class="logo">BtoC売上アップ AI診断</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="q-step" id="q-step"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="q-hint" id="q-hint"></div>
+  <div id="q-multi-wrap"></div>
+  <div id="q-privacy-wrap"></div>
+  <div class="options" id="q-options"></div>
+  <div class="nav-row">
+    <button class="back-btn" id="back-btn" onclick="goBack()">戻る</button>
+    <button class="next-btn" id="next-btn" onclick="goNext()">次へ</button>
+  </div>
+</div>
+
+<div id="screen-analyzing" class="screen">
+  <div class="analyzing">
+    <div class="spinner"></div>
+    <div class="msg" id="analyze-msg">AIが分析しています...</div>
+  </div>
+</div>
+
+<div id="screen-result" class="screen">
+  <div class="logo">診断結果</div>
+  <div class="result-header">
+    <div class="result-name" id="result-name"></div>
+    <div class="result-title" id="result-title"></div>
+  </div>
+  <div class="score-row" id="score-row"></div>
+  <div class="goal-box">
+    <div class="gl">あなたの売上目標</div>
+    <div class="gv" id="goal-display"></div>
+  </div>
+  <div class="loss-box">
+    <div class="loss-label">現状の課題を放置した場合の年間機会損失（推計）</div>
+    <div class="loss-amount" id="loss-amount"></div>
+    <div class="loss-desc" id="loss-desc"></div>
+  </div>
+  <div class="section-label">AIを使った個別改善策</div>
+  <div class="ai-result-box" id="ai-result-box"></div>
+  <div class="seminar-box">
+    <div class="seminar-tag">あなたにおすすめのセミナー</div>
+    <div class="seminar-title" id="seminar-title"></div>
+    <div class="seminar-desc" id="seminar-desc"></div>
+    <div class="seminar-meta">
+      <div class="sm">受講料 5,000円</div>
+      <div class="sm">月1回開催</div>
+      <div class="sm">オンライン</div>
+    </div>
+    <button class="seminar-btn" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSdF8ENOVmZN6vRICao4Jy-CZUDXWtyi4FF08YtPjDI5kjMbdw/viewform?usp=header','_blank')">セミナーに申し込む →</button>
+    <div class="seminar-note-bottom">各打ち手の具体的なプロンプトと実装手順を<br>あなたのビジネスに合わせてセミナーで公開します</div>
+  </div>
+  <div class="retry-link"><button onclick="restart()">もう一度診断する</button></div>
+</div>
+
+</div>
+<script>
+const questions=[{text:"あなたのビジネスの業種を教えてください",hint:"最も近いものを選んでください",key:"industry",multi:false,privacy:false,options:["飲食・カフェ・居酒屋","美容・サロン・エステ","整体・治療院・接骨院","小売・雑貨・アパレル","EC・ネットショップ","教室・スクール・習い事","その他サービス業"]},{text:"売上の悩みをすべて選んでください",hint:"当てはまるものをすべて選んでください",key:"bottlenecks",multi:true,privacy:false,options:["新規のお客様が思うように増えない","客単価が低くてなかなか上がらない","一度来たお客様がリピートしてくれない","何に取り組めばいいかわからない"]},{text:"今より売上をどのくらい上げたいですか？",hint:"目標をできるだけ正直に教えてください",key:"goal",multi:false,privacy:false,options:["10〜20%上げたい","30〜50%上げたい","2倍以上にしたい","まず現状維持が精一杯"]},{text:"現在の月商規模を教えてください",hint:"診断精度の向上にのみ使用します",key:"revenue",multi:false,privacy:true,options:["〜50万円","50〜200万円","200〜500万円","500万円以上","回答しない"]},{text:"新規客はどこから来ていますか？",hint:"当てはまるものをすべて選んでください",key:"acquisitions",multi:true,privacy:false,options:["紹介・口コミ","チラシ・看板・近隣","Instagram・SNS","グルメ・予約サイト（ホットペッパー等）","自社サイト・SEO","ほぼわからない・バラバラ"]},{text:"現在、集客のために広告を使っていますか？",hint:"",key:"ad_status",multi:false,privacy:false,options:["広告は使っていない","使っているが効果が出ていない","使っていてある程度効果がある","広告で売上の大半を作っている"]},{text:"新規客のリピート率はどのくらいだと思いますか？",hint:"2回目以降来てくれるお客様の割合",key:"repeat_rate",multi:false,privacy:false,options:["ほぼリピートしない（20%以下）","たまにリピートする（20〜40%）","まあまあリピートする（40〜60%）","よくリピートする（60%以上）"]},{text:"売上アップのために今すぐ使えるリソースは？",hint:"正直に選んでください",key:"resource",multi:false,privacy:false,options:["時間はあるがお金が厳しい","お金はあるが時間が取れない","時間もお金も今は厳しい","両方ある程度使える"]}];
+function getAdKey(s){if(!s)return"広告なし";if(s.includes("使っていない"))return"広告なし";if(s.includes("効果が出ていない"))return"広告効果なし";return"広告効果あり";}
+const adviceMap={"集客_広告なし":[{num:"打ち手①",cat:"リアル系",umbrella:true,title:"AIでトークを作る",ai:"紹介を促す声かけ・口コミ依頼の一言・新規客に刺さる接客トークをAIが業種別に生成します",you:"AIが作った言葉をそのまま使うだけ。今日から始められます",effect:"紹介経由の新規客は広告経由より3倍リピートしやすく、獲得コストはほぼゼロです",sub:"詳細プロンプトはセミナーで：紹介促進トーク / 口コミ依頼の一言 / 新規客への接客トーク",time:"今日から",cost:"完全無料"},{num:"打ち手②",cat:"MEO・AEO × AI",umbrella:false,title:"Googleビジネスプロフィールを整備してMEO・AEO対策をする",ai:"説明文・投稿文・口コミ返信をAIが最適化。ChatGPT・Geminiに推薦される文章構成もAIが設計します",you:"AIが作った文章をコピペして設定するだけ。完全無料でできます",effect:"Googleマップ経由の新規来店が増え、AIアシスタントに推薦される店になります。競合でやっている店はまだほぼゼロです",sub:"",time:"今夜から",cost:"完全無料"},{num:"打ち手③",cat:"SNS × AI",umbrella:false,title:"SNS投稿をAIで量産して認知を広げる",ai:"投稿文・ハッシュタグ・企画を1週間分まとめてAIが生成します",you:"写真を撮ってAIが作った文章で投稿するだけ。1日15分",effect:"3ヶ月継続で広告費ゼロの集客チャネルが完成します",sub:"",time:"今日から",cost:"完全無料"}],"集客_広告効果なし":[{num:"打ち手①",cat:"広告 × AI",umbrella:false,title:"AIで広告クリエイティブを根本から作り直す",ai:"ターゲット・訴求軸・広告文・A/Bテスト案をAIが複数パターン生成します",you:"AIが作ったパターンを広告に設定するだけ。追加費用ゼロ",effect:"広告文を変えるだけで同じ予算でクリック率が2〜3倍になる事例が多数あります",sub:"",time:"今週中",cost:"現状予算のみ"},{num:"打ち手②",cat:"MEO・AEO × AI",umbrella:false,title:"MEO・AEO対策でオーガニック集客を育てる",ai:"Googleマップ最適化・AEO対策の文章をAIが設計。広告と組み合わせることで相乗効果が生まれます",you:"AIが作った文章を設定するだけ。完全無料",effect:"広告でリーチした見込み客がGoogleマップ・AIアシスタントでも確認できるようになり来店率が上がります",sub:"",time:"今週から",cost:"完全無料"},{num:"打ち手③",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物を改善して広告の転換率を上げる",ai:"広告で来た客が来店・購買するかどうかはメニュー・POP・接客トークで決まります。これをAIが全部最適化します",you:"AIが作った文章・トークを使うだけ",effect:"広告のクリックから実際の来店・購買への転換率が上がり広告ROIが向上します",sub:"詳細プロンプトはセミナーで：接客トーク / メニュー改善 / 店内POP",time:"今週中",cost:"完全無料"}],"集客_広告効果あり":[{num:"打ち手①",cat:"広告 × AI",umbrella:false,title:"AIで広告効果をさらに2倍にするクリエイティブを作る",ai:"勝ちパターンの広告をAIが分析し、さらに高いCTR・CVRが期待できる広告文を複数生成します",you:"AIが作った新クリエイティブを追加設定するだけ",effect:"効果が出ている広告をAIで進化させることで同じ予算でさらに多くの新規客を獲得できます",sub:"",time:"今週中",cost:"現状予算のみ"},{num:"打ち手②",cat:"MEO・AEO × AI",umbrella:false,title:"AEO対策で広告×AIアシスタントの相乗効果を作る",ai:"ChatGPT・Geminiに推薦される文章構成をAIが設計します。広告で認知した見込み客がAIアシスタントで検索したときにもあなたの店が出てくる設計",you:"AIの設計に沿って文章を設定するだけ",effect:"広告＋MEO＋AEOの三重集客で同じ予算での集客数が大幅に増えます",sub:"",time:"今月中",cost:"完全無料"},{num:"打ち手③",cat:"SEO・コンテンツ × AI",umbrella:false,title:"SEOコンテンツをAIで量産して広告費を将来的に削減する",ai:"検索上位を狙うブログ・FAQ・コンテンツをAIが継続生成します",you:"AIが作ったコンテンツを確認して公開するだけ",effect:"6ヶ月後から広告費ゼロの集客が増え始め広告依存から自立した集客構造に移行できます",sub:"",time:"今月中",cost:"完全無料"}],"客単価_広告なし":[{num:"打ち手①",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物を変えて客単価を今日から上げる",ai:"アップセルトーク・値上げ告知文・メニュー説明文・価格表の松竹梅構成をAIが即生成します",you:"AIが作った言葉をメニューと接客で使うだけ。今日から",effect:"言葉と見せ方を変えるだけで客単価が10〜20%上がる事例が多数あります",sub:"詳細プロンプトはセミナーで：アップセルトーク / メニュー改善 / 値上げ告知 / 松竹梅設計",time:"今日から",cost:"完全無料"},{num:"打ち手②",cat:"AIで仕組みを設計する",umbrella:false,title:"セット・バンドル商品をAIで設計する",ai:"最も売れる組み合わせと価格設定・告知文をAIがパターン化して提案します",you:"AIの設計を確認して導入するだけ",effect:"セット購入は単品より割安に見えながら客単価が1.5〜2倍になります",sub:"",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"AIで言語化・分析する",umbrella:false,title:"価値のストーリーをAIで言語化する",ai:"なぜこのサービスがこの価格の価値があるかをAIが説得力ある言葉で生成します",you:"AIが作ったストーリーをメニュー・接客・SNSで使うだけ",effect:"価値が伝わると値上げへの抵抗がなくなり高単価メニューの選択率が上がります",sub:"",time:"今週中",cost:"完全無料"}],"客単価_広告効果なし":[{num:"打ち手①",cat:"広告 × AI",umbrella:false,title:"高単価客層向けに広告をAIで設計し直す",ai:"高単価メニューを選びやすい客層のターゲット設定・広告文をAIが再設計します",you:"AIの設定を広告に反映するだけ",effect:"ターゲットが変わるだけで同じ広告費でも客単価の高い客が集まるようになります",sub:"",time:"今週中",cost:"現状予算のみ"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物を改善して広告からの転換単価を上げる",ai:"広告で来た客に高単価メニューを選んでもらうためのトーク・メニュー・POPをAIが最適化します",you:"AIが作った言葉を使うだけ",effect:"広告で集めた客の単価が上がることで広告ROIが大幅に向上します",sub:"詳細プロンプトはセミナーで：アップセルトーク / メニュー改善 / 高単価訴求のPOP",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"AIで言語化・分析する",umbrella:false,title:"価値のストーリーをAIで言語化して広告の信頼度を上げる",ai:"なぜこの価格の価値があるかをAIが言語化し広告文・LP・接客に展開します",you:"AIが作ったストーリーを各媒体で使うだけ",effect:"価値が伝わる広告は転換率が上がり同じ予算でより多くの高単価客が来ます",sub:"",time:"今週中",cost:"完全無料"}],"客単価_広告効果あり":[{num:"打ち手①",cat:"広告 × AI",umbrella:false,title:"高単価客層向け広告をAIでさらに最適化する",ai:"現在の広告から高単価客の特徴をAIが分析しより精度の高いターゲット設定と広告文を生成します",you:"AIの分析と広告文を確認して設定するだけ",effect:"同じ広告費でさらに客単価の高い客が集まり売上総額が上がります",sub:"",time:"今週中",cost:"現状予算のみ"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物を改善して広告からの転換単価を最大化する",ai:"広告で来た客が高単価メニューを選ぶための接客トーク・メニュー・POPをAIが設計します",you:"AIが作った言葉と設計を使うだけ",effect:"広告で集めた客の単価が上がることで広告ROIが最大化されます",sub:"詳細プロンプトはセミナーで：アップセルトーク / 高単価メニュー設計 / 転換率を上げるPOP",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"SEO・コンテンツ × AI",umbrella:false,title:"LP・WebサイトをAIで改善して高単価の転換率を上げる",ai:"高単価メニューが選ばれやすいコピー・構成・説明文をAIが生成します",you:"AIが作った文章をWebサイトに反映するだけ",effect:"広告からの流入後に高単価メニューを選んでもらえる確率が上がります",sub:"",time:"今月中",cost:"低コスト"}],"リピート_広告なし":[{num:"打ち手①",cat:"リアル系",umbrella:true,title:"AIでリピートを促すトークを今日から変える",ai:"帰り際の一言・次回予約の声かけ・口コミ依頼のトークをAIが業種別に複数生成します",you:"AIが作った言葉を接客で使うだけ。コストゼロで今日から",effect:"帰る前に次回来店の動機を作るだけでリピート率が大幅に変わります",sub:"詳細プロンプトはセミナーで：帰り際の一言 / 次回予約の声かけ / 口コミ依頼トーク",time:"今日から",cost:"完全無料"},{num:"打ち手②",cat:"フォロー・リピート × AI",umbrella:false,title:"フォローメッセージをAIで設計・自動化する",ai:"来店後3日・7日・30日に送る個別フォロー文をAIが生成。失客リストへの再アプローチ文も自動生成します",you:"AIが作ったメッセージを確認して送るだけ",effect:"来店後のフォローがあるだけでリピート率が平均1.3倍になります",sub:"",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"AIで仕組みを設計する",umbrella:false,title:"定期コース・サブスクをAIで設計する",ai:"月額定期コースの内容・価格・告知文・成約トークをAIが設計します",you:"AIの設計を確認して常連客から試験導入するだけ",effect:"定期収入が生まれることで売上が安定し集客投資への余裕が生まれます",sub:"",time:"今月中",cost:"完全無料"}],"リピート_広告効果なし":[{num:"打ち手①",cat:"フォロー・リピート × AI",umbrella:false,title:"広告で来た客をリピーターに変えるシナリオをAIで設計する",ai:"広告経由の新規客に特化したリピート促進フォローをAIが設計します",you:"AIの設計に沿ってフォローするだけ",effect:"広告費をかけて来てもらった客をリピーターにすることで広告ROIが2〜3倍になります",sub:"",time:"今週中",cost:"完全無料"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでリピートを促すトーク・制作物を改善する",ai:"帰り際の一言・次回予約の声かけ・スタンプカードの設計をAIが生成します",you:"AIが作った言葉と設計を使うだけ",effect:"広告で獲得した新規客がリピーターになることで広告費なしで売上が積み上がります",sub:"詳細プロンプトはセミナーで：帰り際の一言 / 次回予約 / ポイント制度設計",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"フォロー・リピート × AI",umbrella:false,title:"失客リストへのAI再アプローチで売上を回復する",ai:"しばらく来ていない客への再来店メッセージをAIが個別生成します",you:"AIが作ったメッセージを送るだけ",effect:"失客客の20%が再来店する事例が多数。新規獲得の5分の1のコストで売上を回復できます",sub:"",time:"今週中",cost:"完全無料"}],"リピート_広告効果あり":[{num:"打ち手①",cat:"フォロー・リピート × AI",umbrella:false,title:"広告で来た客をリピーターに変えるシナリオをAIで設計する",ai:"広告経由の新規客に特化したリピート促進フォローをAIが設計します",you:"AIの設計に沿ってフォローするだけ",effect:"広告費をかけて来てもらった客をリピーターにすることで広告ROIが2〜3倍になります",sub:"",time:"今週中",cost:"完全無料"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでリピートを促すトーク・制作物を改善する",ai:"帰り際の一言・次回予約の声かけ・スタンプカードの設計をAIが生成します",you:"AIが作った言葉と設計を使うだけ",effect:"広告で獲得した新規客がリピーターになることで広告費なしで売上が積み上がります",sub:"詳細プロンプトはセミナーで：帰り際の一言 / 次回予約 / ポイント制度設計",time:"今週中",cost:"完全無料"},{num:"打ち手③",cat:"フォロー・リピート × AI",umbrella:false,title:"リターゲティング広告×フォローをAIで統合設計する",ai:"来店済み客へのリターゲティング広告文とフォローシナリオをAIが統合設計します",you:"AIの設計を広告・フォローに設定するだけ",effect:"来店済み客への再アプローチは新規広告より3〜5倍のROIになります",sub:"",time:"今月中",cost:"広告費のみ"}],"複合_広告なし":[{num:"打ち手①",cat:"AIで言語化・分析する",umbrella:false,title:"事業の強みをAIで言語化してすべての施策の土台を作る",ai:"選ばれる理由・差別化ポイント・価値のストーリーをAIが言語化します",you:"AIが作った言語化を確認してすべての施策に使うだけ",effect:"強みが言語化されると集客・単価・リピートのすべての施策が一貫性を持ち効果が倍増します",sub:"",time:"今週中",cost:"完全無料"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物を一気に改善する",ai:"接客トーク・メニュー・POP・紹介カードをAIが一括生成します",you:"AIが作ったものを使うだけ。コストほぼゼロ",effect:"集客・単価・リピートの全課題に同時にアプローチできます",sub:"詳細プロンプトはセミナーで：接客トーク / メニュー改善 / 紹介カード / POP",time:"今週中",cost:"印刷代のみ"},{num:"打ち手③",cat:"MEO・AEO × AI",umbrella:false,title:"MEO・AEO対策で集客の土台を無料で作る",ai:"Googleマップ最適化・AEO対策の文章をAIが設計します",you:"AIが作った文章を設定するだけ。完全無料",effect:"広告費ゼロで新規客が増える仕組みの土台が完成します",sub:"",time:"今夜から",cost:"完全無料"}],"複合_広告効果なし":[{num:"打ち手①",cat:"広告 × AI",umbrella:false,title:"AIで広告クリエイティブを根本から作り直す",ai:"ターゲット・訴求軸・広告文・A/Bテスト案をAIが複数パターン生成します",you:"AIが作ったパターンを広告に設定するだけ",effect:"広告文を変えるだけで同じ予算でクリック率が2〜3倍になる事例が多数あります",sub:"",time:"今週中",cost:"現状予算のみ"},{num:"打ち手②",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物・仕組みを統合改善する",ai:"接客から購買・リピートまでの全接点をAIで最適化します",you:"AIが作ったものを確認して使うだけ",effect:"広告で集めた客が高単価で購買しリピーターになる全体最適の仕組みが完成します",sub:"詳細プロンプトはセミナーで：接客トーク / メニュー / リピート促進 / 仕組み設計",time:"今月中",cost:"印刷代のみ"},{num:"打ち手③",cat:"MEO・AEO × AI",umbrella:false,title:"MEO・AEO対策で広告に頼らない集客の柱を作る",ai:"Googleマップ最適化・AEO対策の文章をAIが設計します",you:"AIが作った文章を設定するだけ。完全無料",effect:"広告と並行してオーガニック集客を育てることで広告依存リスクが下がります",sub:"",time:"今週から",cost:"完全無料"}],"複合_広告効果あり":[{num:"打ち手①",cat:"分析・戦略 × AI",umbrella:false,title:"マーケティング戦略全体をAIで設計し直す",ai:"集客・単価・リピートの統合戦略と優先順位をAIが包括設計します",you:"AIの戦略書を確認して優先順位順に実行するだけ",effect:"バラバラだった施策が統合され同じ予算・時間で最大の成果が出る構造になります",sub:"",time:"今月中",cost:"完全無料"},{num:"打ち手②",cat:"広告 × AI",umbrella:false,title:"広告×MEO×AEOの三重集客をAIで設計する",ai:"広告・Googleマップ・AIアシスタント対策を統合した三重集客戦略をAIが設計します",you:"AIの設計書に沿って設定するだけ",effect:"三重集客で見込み客との接触機会が増え同じ予算で集客数が大幅に増えます",sub:"",time:"今月中",cost:"現状予算を最適化"},{num:"打ち手③",cat:"リアル系",umbrella:true,title:"AIでトーク・制作物・仕組みを統合改善する",ai:"接客から購買・リピートまでの全接点をAIで最適化します",you:"AIが作ったものを確認して使うだけ",effect:"広告で集めた客が高単価で購買しリピーターになる全体最適の仕組みが完成します",sub:"詳細プロンプトはセミナーで：接客トーク / メニュー / リピート促進 / 仕組み設計",time:"今月中",cost:"印刷代のみ"}]};
+let current=0,answers={},multiSelections={};
+function startDiagnosis(){showScreen("screen-questions");renderQuestion();}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+function renderQuestion(){const q=questions[current];const pct=(current/questions.length*100).toFixed(0);document.getElementById("progress").style.width=pct+"%";document.getElementById("q-step").textContent="質問 "+(current+1)+" / "+questions.length;document.getElementById("q-text").textContent=q.text;document.getElementById("q-hint").textContent=q.hint;document.getElementById("back-btn").style.display=current===0?"none":"block";document.getElementById("q-multi-wrap").innerHTML=q.multi?'<div class="q-multi-label">複数選択可</div>':"";document.getElementById("q-privacy-wrap").innerHTML=q.privacy?'<div class="q-privacy"><div class="icon">🔒</div><div class="txt">診断目的のみに使用します。外部への提供・漏洩は一切行いません。</div></div>':"";if(q.multi&&!multiSelections[q.key])multiSelections[q.key]=[];const opts=document.getElementById("q-options");opts.innerHTML="";q.options.forEach(opt=>{const btn=document.createElement("button");const isSelected=q.multi?(multiSelections[q.key]||[]).includes(opt):answers[q.key]===opt;btn.className="opt-btn"+(isSelected?" selected":"");if(q.multi){btn.innerHTML='<div class="opt-check"><div class="opt-check-mark"></div></div><span>'+opt+'</span>';btn.onclick=()=>toggleMulti(opt,btn,q.key);}else{btn.innerHTML='<div class="opt-radio"><div class="opt-radio-dot"></div></div><span>'+opt+'</span>';btn.onclick=()=>selectSingle(opt,btn,q.key);}opts.appendChild(btn);});updateNext();}
+function toggleMulti(val,btn,key){if(!multiSelections[key])multiSelections[key]=[];const idx=multiSelections[key].indexOf(val);if(idx===-1){multiSelections[key].push(val);btn.classList.add("selected");}else{multiSelections[key].splice(idx,1);btn.classList.remove("selected");}updateNext();}
+function selectSingle(val,btn,key){answers[key]=val;document.querySelectorAll(".opt-btn").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");updateNext();if(current<questions.length-1)setTimeout(()=>goNext(),300);}
+function updateNext(){const q=questions[current];const has=q.multi?(multiSelections[q.key]||[]).length>0:!!answers[q.key];const btn=document.getElementById("next-btn");btn.classList.toggle("enabled",has);btn.textContent=current===questions.length-1?"診断する":"次へ";}
+function goNext(){const q=questions[current];const has=q.multi?(multiSelections[q.key]||[]).length>0:!!answers[q.key];if(!has)return;if(current<questions.length-1){current++;renderQuestion();}else runAnalysis();}
+function goBack(){if(current>0){current--;renderQuestion();}}
+function runAnalysis(){showScreen("screen-analyzing");const msgs=["AIが分析しています...","業種・広告状況を照合中...","ボトルネックを特定中...","あなただけのAI改善策を選定中..."];let mi=0;const iv=setInterval(()=>{mi++;if(mi<msgs.length)document.getElementById("analyze-msg").textContent=msgs[mi];},900);setTimeout(()=>{clearInterval(iv);buildResult();},3800);}
+function calcLoss(a,bottlenecks){const rm={"〜50万円":30,"50〜200万円":120,"200〜500万円":350,"500万円以上":600,"回答しない":150};const gm={"10〜20%上げたい":0.15,"30〜50%上げたい":0.40,"2倍以上にしたい":1.0,"まず現状維持が精一杯":0.05};const monthly=rm[a.revenue]||150;const goalRate=gm[a.goal]||0.3;const coef=bottlenecks.length>=3?1.0:bottlenecks.length===2?0.9:0.8;return Math.round(monthly*goalRate*coef*12/10)*10;}
+function buildResult(){const a=answers;const bottlenecks=multiSelections["bottlenecks"]||[];const acquisitions=multiSelections["acquisitions"]||[];const industry=a.industry||"サービス業";let scores={acquisition:55,unit:55,repeat:55};if(bottlenecks.includes("新規のお客様が思うように増えない"))scores.acquisition=32;if(bottlenecks.includes("客単価が低くてなかなか上がらない"))scores.unit=30;if(bottlenecks.includes("一度来たお客様がリピートしてくれない"))scores.repeat=28;if(bottlenecks.includes("何に取り組めばいいかわからない")){scores.acquisition-=8;scores.unit-=8;scores.repeat-=8;}if(a.repeat_rate&&a.repeat_rate.includes("20%以下"))scores.repeat=Math.min(scores.repeat,25);if(a.repeat_rate&&a.repeat_rate.includes("60%"))scores.repeat=Math.max(scores.repeat,65);if(a.ad_status&&a.ad_status.includes("使っていない"))scores.acquisition-=5;if(acquisitions.includes("ほぼわからない・バラバラ"))scores.acquisition-=8;scores.acquisition=Math.max(20,Math.min(85,scores.acquisition));scores.unit=Math.max(20,Math.min(85,scores.unit));scores.repeat=Math.max(20,Math.min(85,scores.repeat));function cc(s){return s<40?"red":s<60?"amber":"green";}document.getElementById("score-row").innerHTML=[{label:"集客力",val:scores.acquisition},{label:"客単価力",val:scores.unit},{label:"リピート力",val:scores.repeat}].map(it=>{const c=cc(it.val);return'<div class="score-card"><div class="sc-label">'+it.label+'</div><div class="sc-num '+c+'">'+it.val+'<span style="font-size:13px;font-weight:400">点</span></div><div class="sc-bar"><div class="sc-fill '+c+'" style="width:'+it.val+'%"></div></div></div>';}).join("");const lossAmount=calcLoss(a,bottlenecks);const goalLabel=a.goal?a.goal.replace("上げたい","").replace("まず現状維持が精一杯","現状維持"):"30〜50%アップ";document.getElementById("goal-display").textContent=goalLabel;document.getElementById("loss-amount").textContent="年間 約"+lossAmount+"万円";const lowestScore=Math.min(scores.acquisition,scores.unit,scores.repeat);const isAllWeak=bottlenecks.includes("何に取り組めばいいかわからない")||bottlenecks.length>=3;const primaryBN=isAllWeak?"複合":lowestScore===scores.acquisition?"集客":lowestScore===scores.repeat?"リピート":"客単価";document.getElementById("loss-desc").textContent="「"+primaryBN+"」の課題を放置した場合、"+goalLabel+"の目標達成が遠のきます";document.getElementById("result-name").textContent=industry+"のオーナー様";document.getElementById("result-title").textContent=isAllWeak?"複数の課題が複合的に売上を下げています":"最大のボトルネックは「"+primaryBN+"」です";const seminarData={"集客":{title:"AI×集客　新規客を自動で増やす仕組みの作り方",desc:"MEO・AEO・SNS・広告をAIで最大化する具体的なプロンプトと手順を90分で解説します。"},"リピート":{title:"AI×リピート　一度来た客を永久顧客にする方法",desc:"リピート促進トーク・フォロー自動化・失客対策のプロンプトと手順を90分で解説します。"},"客単価":{title:"AI×単価アップ　値上げしても選ばれる価格戦略",desc:"メニュー改善・アップセルトーク・価値の言語化のプロンプトと手順を90分で解説します。"},"複合":{title:"AI×マーケティング　売上を上げる3つの戦略",desc:"集客・単価・リピートをAIで同時に改善する統合戦略のプロンプトと手順を90分で解説します。"}};document.getElementById("seminar-title").textContent=seminarData[primaryBN].title;document.getElementById("seminar-desc").textContent=seminarData[primaryBN].desc;const adKey=getAdKey(a.ad_status);const mapKey=primaryBN+"_"+adKey;const advices=adviceMap[mapKey]||adviceMap["複合_広告なし"];document.getElementById("ai-result-box").innerHTML=advices.map(ad=>'<div class="advice-item'+(ad.umbrella?" umbrella":"")+'"><div class="advice-num">'+ad.num+'</div><span class="advice-cat">'+ad.cat+'</span><div class="advice-title">'+ad.title+'</div><div class="advice-row"><span class="advice-row-label label-ai">AIが</span><span class="advice-row-text">'+ad.ai+'</span></div><div class="advice-row"><span class="advice-row-label label-you">あなたが</span><span class="advice-row-text">'+ad.you+'</span></div><div class="advice-row"><span class="advice-row-label label-effect">売上への影響</span><span class="advice-row-text">'+ad.effect+'</span></div>'+(ad.sub?'<div class="advice-sub">'+ad.sub+'</div>':'')+'<div class="advice-meta"><span class="advice-badge">'+ad.time+'</span><span class="advice-badge">'+ad.cost+'</span></div>'+(ad.umbrella?'<div class="seminar-note-advice">具体的なプロンプトはセミナーで公開します</div>':'')+'</div>').join("");showScreen("screen-result");}
+function restart(){current=0;answers={};multiSelections={};showScreen("screen-top");}
+</script>
+</body>
+</html>
